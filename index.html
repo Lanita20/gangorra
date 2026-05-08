@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Gangorra Anti-Gravidade</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* A Prancha */
+        .gangorra {
+            position: relative;
+            width: 600px;
+            height: 10px;
+            background-color: #fff;
+            transform-origin: center center;
+            will-change: transform;
+        }
+
+        /* A Bola: Deslizando exatamente em cima */
+        .bola {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-color: #fff;
+            border-radius: 50%;
+            /* Encostada no topo da prancha */
+            bottom: 100%; 
+            left: 0;
+            will-change: left;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="gangorra" id="gangorra">
+        <div class="bola" id="bola"></div>
+    </div>
+
+    <script>
+        const gangorra = document.getElementById('gangorra');
+        const bola = document.getElementById('bola');
+
+        let tempo = 0;
+        const velocidadeEscalar = 0.02; // Velocidade do zig-zag
+        const anguloMaximo = 25;        // O quanto a prancha inclina
+        const suavidade = 0.08;         // Fluidez do movimento
+
+        let anguloAtual = 0;
+
+        function animar() {
+            tempo += velocidadeEscalar;
+            
+            // Movimento de zig-zag perfeito (0 a 1)
+            const movimentoSeno = (Math.sin(tempo) + 1) / 2; 
+
+            // Cálculo para percorrer a prancha de ponta a ponta
+            const larguraUtil = gangorra.offsetWidth - bola.offsetWidth;
+            const posicaoBolaX = movimentoSeno * larguraUtil;
+            
+            // Aplica a posição da bola
+            bola.style.left = `${posicaoBolaX}px`;
+
+            // LÓGICA DE INVERSÃO:
+            // 1. Pega a posição relativa ao centro (-1 esquerda, 1 direita)
+            const centro = gangorra.offsetWidth / 2;
+            const centroBola = posicaoBolaX + (bola.offsetWidth / 2);
+            const direcao = (centroBola - centro) / centro; 
+
+            // 2. Inverte o ângulo: se a bola vai pra direita (direção +), 
+            // o ângulo alvo fica negativo (sobe o lado direito no CSS)
+            const anguloAlvo = direcao * -anguloMaximo; 
+
+            // 3. Interpolação para não dar tranco
+            anguloAtual += (anguloAlvo - anguloAtual) * suavidade;
+
+            // 4. Aplica a rotação na prancha
+            gangorra.style.transform = `rotate(${anguloAtual}deg)`;
+
+            requestAnimationFrame(animar);
+        }
+
+        animar();
+    </script>
+</body>
+</html>
